@@ -1,0 +1,26 @@
+# --- Build ---
+target/
+out/
+bin/
+*.class
+*.war
+
+# --- IDE (le dépôt ne doit pas dépendre de l'IDE) ---
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+.vscode/
+.metadata/
+.apt_generated/
+
+# --- Secrets : configuration locale de la base ---
+src/main/resources/db.properties
+!src/main/resources/db.properties.example
+
+# --- Divers ---
+*.log
+.DS_Store
+Thumbs.db

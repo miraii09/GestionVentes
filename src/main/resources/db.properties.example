@@ -1,0 +1,12 @@
+# Modèle de configuration de la base SQL Server.
+# Copier ce fichier en "db.properties" (ignoré par Git) et adapter les valeurs.
+db.host=localhost
+db.port=1433
+# Laisser vide si on utilise le port fixe ci-dessus. Pour une instance nommée (ex. SQLEXPRESS) :
+# renseigner le nom ; le port est alors ignoré et le service "SQL Server Browser" doit tourner.
+db.instance=
+db.name=GestionVentes
+db.user=gv_user
+db.password=CHANGE_ME
+db.encrypt=false
+db.trustServerCertificate=true

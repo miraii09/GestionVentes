@@ -66,7 +66,7 @@
        Commande c = (Commande) o; %>
         <tr>
             <td><a href="<%= ctx %>/commandes?action=detail&amp;id=<%= c.getIdCommande() %>"><%= HtmlUtil.esc(c.getNumero()) %></a></td>
-            <td><%= c.getDateCommande() %></td><td><%= c.getDateCommande() %></td>
+            <td><%= c.getDateCommande() %></td>
             <td><%= HtmlUtil.esc(c.getClientRaisonSociale()) %></td>
             <td><span class="<%= classeStatut(c.getStatut()) %>"><%= HtmlUtil.esc(c.getStatut()) %></span></td>
             <td class="num"><%= HtmlUtil.montant(c.getMontantHt()) %></td>

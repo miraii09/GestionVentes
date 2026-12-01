@@ -12,6 +12,7 @@ import model.BonLivraison;
 import model.LigneBL;
 import util.DBConnection;
 import util.MetierException;
+import util.Numerotation;
 
 public class LivraisonService {
 
@@ -21,7 +22,7 @@ public class LivraisonService {
         try (Connection c = DBConnection.getConnection()) {
             return dao.lister(c, idCommande);
         } catch (Exception e) {
-            throw new MetierException("Lecture des BL impossible : " + e.getMessage());
+            throw new MetierException("Lecture des BL impossible.", e);
         }
     }
 
@@ -34,7 +35,7 @@ public class LivraisonService {
         } catch (MetierException e) {
             throw e;
         } catch (Exception e) {
-            throw new MetierException("Lecture du BL impossible : " + e.getMessage());
+            throw new MetierException("Lecture du BL impossible.", e);
         }
     }
 
@@ -49,7 +50,7 @@ public class LivraisonService {
         } catch (MetierException e) {
             throw e;
         } catch (Exception e) {
-            throw new MetierException("Préparation du BL impossible : " + e.getMessage());
+            throw new MetierException("Préparation du BL impossible.", e);
         }
     }
 
@@ -85,7 +86,7 @@ public class LivraisonService {
             if (aLivrer.isEmpty()) throw new MetierException("Saisissez au moins une quantité à livrer.");
 
             LocalDate today = LocalDate.now();
-            String numero = dao.numeroSuivant(c, "BL-" + today.getYear() + "-");
+            String numero = Numerotation.prochainNumero(c, Numerotation.BON_LIVRAISON);
             int idBl = dao.insererBl(c, numero, today, idCommande);
 
             for (LigneBL l : aLivrer) {
@@ -102,7 +103,7 @@ public class LivraisonService {
             throw e;
         } catch (Exception e) {
             annuler(c);
-            throw new MetierException("Création du BL impossible : " + e.getMessage());
+            throw new MetierException("Création du BL impossible.", e);
         } finally {
             fermer(c);
         }
@@ -130,7 +131,7 @@ public class LivraisonService {
             throw e;
         } catch (Exception e) {
             annuler(c);
-            throw new MetierException("Annulation impossible : " + e.getMessage());
+            throw new MetierException("Annulation impossible.", e);
         } finally {
             fermer(c);
         }

@@ -132,16 +132,6 @@ public class BonLivraisonDao {
         }
     }
 
-    public String numeroSuivant(Connection c, String prefixe) throws SQLException {
-        String sql = "SELECT ISNULL(MAX(CAST(RIGHT(numero, 4) AS INT)), 0) + 1 FROM BON_LIVRAISON WHERE numero LIKE ?";
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, prefixe + "%");
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return prefixe + String.format("%04d", rs.getInt(1));
-            }
-        }
-    }
 
     public int insererBl(Connection c, String numero, LocalDate date, int idCommande) throws SQLException {
         String sql = "INSERT INTO BON_LIVRAISON (numero, date_bl, statut, id_commande) VALUES (?, ?, 'ETABLI', ?)";

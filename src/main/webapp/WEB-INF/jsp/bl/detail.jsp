@@ -19,7 +19,7 @@
 <p>
   <a href="<%= ctx %>/bl">Retour à la liste</a>
 </p>
-<% if ("ETABLI".equals(bl.getStatut())) { %>
+<% if ("ETABLI".equals(bl.getStatut()) && AuthFilter.peutEcrire(utilConnecte, "bl")) { %>
 <form method="post" action="<%= ctx %>/bl" onsubmit="return confirm('Annuler ce bon de livraison ?');">
   <input type="hidden" name="action" value="annuler">
   <input type="hidden" name="id" value="<%= bl.getId() %>">

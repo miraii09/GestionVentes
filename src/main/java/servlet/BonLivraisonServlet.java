@@ -34,8 +34,11 @@ public class BonLivraisonServlet extends HttpServlet {
                 }
                 case "detail": {
                     req.setAttribute("bl", service.detail(entier(req.getParameter("id"), "BL")));
-                    if ("1".equals(req.getParameter("ok"))) req.setAttribute("message", "Bon de livraison enregistré.");
-                    if ("2".equals(req.getParameter("ok"))) req.setAttribute("message", "Bon de livraison annulé.");
+                    Object flash = req.getSession().getAttribute("flash");
+                    if (flash != null) {
+                        req.setAttribute("message", flash);
+                        req.getSession().removeAttribute("flash");
+                    }
                     forward(req, resp, "detail.jsp");
                     return;
                 }
@@ -72,7 +75,8 @@ public class BonLivraisonServlet extends HttpServlet {
                 }
                 try {
                     int idBl = service.creer(idCommande, quantites);
-                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + idBl + "&ok=1");
+                    req.getSession().setAttribute("flash", "Bon de livraison enregistré.");
+                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + idBl);
                 } catch (MetierException e) {
                     BonLivraison b = service.preparerNouveau(idCommande);
                     req.setAttribute("bl", b);
@@ -83,7 +87,8 @@ public class BonLivraisonServlet extends HttpServlet {
                 int id = entier(req.getParameter("id"), "BL");
                 try {
                     service.annulerBl(id);
-                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + id + "&ok=2");
+                    req.getSession().setAttribute("flash", "Bon de livraison annulé.");
+                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + id);
                 } catch (MetierException e) {
                     req.setAttribute("bl", service.detail(id));
                     req.setAttribute("erreur", e.getMessage());

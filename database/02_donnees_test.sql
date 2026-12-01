@@ -57,12 +57,30 @@ INSERT INTO dbo.PRODUIT (reference, designation, prix_ht, taux_tva, quantite_sto
 (N'PRD-007', N'Ancien modèle de scanner',        150.000, 19.00,   5, 0);
 GO
 
-/* ---------- Membre B : AJOUTER ICI des commandes (avec lignes) et des BL fictifs ----------
-   Objectif : permettre au Membre C de développer factures et règlements sans attendre B.
-   Insérer par exemple : 1 commande VALIDEE + 1 BL partiel + 1 commande LIVREE + 1 BL complet.
-   Rappel : numéros au format CMD-2026-0001 / BL-2026-0001 ; le prix et la TVA des lignes sont COPIÉS du produit.
-*/
 
+/* ---------- Membre B : commandes et BL fictifs ---------- */
+-- CMD-2026-0001 : VALIDEE, 1 BL partiel (2 portables commandes, 1 livre ; 20 ramettes, 5 livrees)
+INSERT INTO dbo.COMMANDE (numero, date_commande, statut, id_client, id_utilisateur)
+SELECT N'CMD-2026-0001', '2026-11-20', N'PARTIELLEMENT_LIVREE',
+       (SELECT id_client FROM dbo.CLIENT WHERE raison_sociale = N'Société Atlas SARL'),
+       (SELECT id_utilisateur FROM dbo.UTILISATEUR WHERE email = N'commercial@gv.tn');
+INSERT INTO dbo.LIGNE_COMMANDE (id_commande, id_produit, quantite, prix_unitaire_ht, taux_tva)
+SELECT c.id_commande, p.id_produit, v.q, p.prix_ht, p.taux_tva
+FROM dbo.COMMANDE c
+JOIN (VALUES (N'PRD-001', 2), (N'PRD-004', 20)) AS v(ref, q) ON 1 = 1
+JOIN dbo.PRODUIT p ON p.reference = v.ref
+WHERE c.numero = N'CMD-2026-0001';
+INSERT INTO dbo.BON_LIVRAISON (numero, date_bl, statut, id_commande)
+SELECT N'BL-2026-0001', '2026-11-22', N'ETABLI', id_commande FROM dbo.COMMANDE WHERE numero = N'CMD-2026-0001';
+INSERT INTO dbo.LIGNE_BL (id_bl, id_ligne_commande, quantite_livree)
+SELECT b.id_bl, lc.id_ligne, CASE p.reference WHEN N'PRD-001' THEN 1 ELSE 5 END
+FROM dbo.BON_LIVRAISON b
+JOIN dbo.LIGNE_COMMANDE lc ON lc.id_commande = b.id_commande
+JOIN dbo.PRODUIT p ON p.id_produit = lc.id_produit
+WHERE b.numero = N'BL-2026-0001';
+UPDATE dbo.PRODUIT SET quantite_stock = quantite_stock - 1 WHERE reference = N'PRD-001';
+UPDATE dbo.PRODUIT SET quantite_stock = quantite_stock - 5 WHERE reference = N'PRD-004';
+GO
 /* ---------- Membre C : AJOUTER ICI des factures (avec lignes) et des règlements fictifs ----------
    Insérer par exemple : 1 facture non réglée, 1 facture partiellement réglée, 1 facture réglée.
    Numéros au format FAC-2026-0001.

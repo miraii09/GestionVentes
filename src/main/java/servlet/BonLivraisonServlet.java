@@ -34,11 +34,6 @@ public class BonLivraisonServlet extends HttpServlet {
                 }
                 case "detail": {
                     req.setAttribute("bl", service.detail(entier(req.getParameter("id"), "BL")));
-                    Object flash = req.getSession().getAttribute("flash");
-                    if (flash != null) {
-                        req.setAttribute("message", flash);
-                        req.getSession().removeAttribute("flash");
-                    }
                     forward(req, resp, "detail.jsp");
                     return;
                 }
@@ -50,6 +45,7 @@ public class BonLivraisonServlet extends HttpServlet {
                 }
             }
         } catch (MetierException e) {
+            if (e.getCause() != null) log("Erreur technique BL", e.getCause());
             req.setAttribute("erreur", e.getMessage());
             try {
                 req.setAttribute("liste", service.lister(null));
@@ -78,6 +74,7 @@ public class BonLivraisonServlet extends HttpServlet {
                     req.getSession().setAttribute("flash", "Bon de livraison enregistré.");
                     resp.sendRedirect(ctx + "/bl?action=detail&id=" + idBl);
                 } catch (MetierException e) {
+            if (e.getCause() != null) log("Erreur technique BL", e.getCause());
                     BonLivraison b = service.preparerNouveau(idCommande);
                     req.setAttribute("bl", b);
                     req.setAttribute("erreur", e.getMessage());
@@ -90,6 +87,7 @@ public class BonLivraisonServlet extends HttpServlet {
                     req.getSession().setAttribute("flash", "Bon de livraison annulé.");
                     resp.sendRedirect(ctx + "/bl?action=detail&id=" + id);
                 } catch (MetierException e) {
+            if (e.getCause() != null) log("Erreur technique BL", e.getCause());
                     req.setAttribute("bl", service.detail(id));
                     req.setAttribute("erreur", e.getMessage());
                     forward(req, resp, "detail.jsp");
@@ -98,6 +96,7 @@ public class BonLivraisonServlet extends HttpServlet {
                 resp.sendRedirect(ctx + "/bl");
             }
         } catch (MetierException e) {
+            if (e.getCause() != null) log("Erreur technique BL", e.getCause());
             req.setAttribute("erreur", e.getMessage());
             forward(req, resp, "liste.jsp");
         }

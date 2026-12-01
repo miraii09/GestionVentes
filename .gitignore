@@ -5,7 +5,7 @@ bin/
 *.class
 *.war
 
-# --- IDE (le dépôt ne doit pas dépendre de l'IDE) ---
+# --- IDE (le dÃ©pÃ´t ne doit pas dÃ©pendre de l'IDE) ---
 .idea/
 *.iml
 .classpath
@@ -24,3 +24,5 @@ src/main/resources/db.properties
 *.log
 .DS_Store
 Thumbs.db
+
+*.bak*

@@ -22,12 +22,6 @@ SELECT * FROM dbo.CLIENT ORDER BY id_client;
 SELECT id_produit, reference, designation, prix_ht, taux_tva, quantite_stock, actif FROM dbo.PRODUIT ORDER BY id_produit;
 GO
 
-/* ---------- Membre B : AJOUTER ICI ----------
-   - Montants HT / TVA / TTC par commande (scénario 2)
-   - Quantité commandée / livrée / reste à livrer par ligne de commande (scénarios 3 et 4)
-   - Anomalie attendue 0 ligne : lignes où SUM(quantite_livree) des BL non annulés > quantite commandée
-   - Stock des produits avant / après livraison
-*/
 
 /* ---------- Membre C : AJOUTER ICI ----------
    - Quantité livrée / facturée / reste à facturer par ligne de BL (scénario 5)
@@ -60,4 +54,15 @@ HAVING ISNULL(SUM(CASE WHEN b.statut <> 'ANNULE' THEN lb.quantite_livree END), 0
 
 -- Stock des produits après livraison
 SELECT id_produit, reference, designation, quantite_stock FROM dbo.PRODUIT ORDER BY id_produit;
+GO
+/* ---------- Membre B : montants des commandes (scenario 2) ---------- */
+SELECT c.numero, c.statut,
+       SUM(ROUND(lc.quantite * lc.prix_unitaire_ht, 3)) AS montant_ht,
+       SUM(ROUND(lc.quantite * lc.prix_unitaire_ht * lc.taux_tva / 100, 3)) AS montant_tva,
+       SUM(ROUND(lc.quantite * lc.prix_unitaire_ht, 3)
+         + ROUND(lc.quantite * lc.prix_unitaire_ht * lc.taux_tva / 100, 3)) AS montant_ttc
+FROM dbo.COMMANDE c
+JOIN dbo.LIGNE_COMMANDE lc ON lc.id_commande = c.id_commande
+GROUP BY c.numero, c.statut
+ORDER BY c.numero;
 GO

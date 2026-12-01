@@ -1,41 +1,112 @@
 package servlet;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.BonLivraison;
+import service.LivraisonService;
+import util.MetierException;
 
-/**
- * ============================================================================================
- * A RÉALISER PAR : MEMBRE B (Commandes et livraisons)
- * ============================================================================================
- * TÂCHE DANS CE FICHIER :
- * Contrôleur des bons de livraison. URL : /bl
- *  GET  action=liste | nouveau&idCommande= | detail&id=
- *  POST action=creer | annuler
- * Attributs vers les JSP : "liste", "bl", "commande", "erreur". Après POST réussi : redirection (PRG).
- * Vues à créer : WEB-INF/jsp/bl/liste.jsp, form.jsp, detail.jsp
- *
- * FOURNI PAR LE MEMBRE A (voir README.md, section "Conventions") :
- *  - util.DBConnection.getConnection()  (toujours en try-with-resources), util.MetierException
- *  - util.Numerotation.prochainNumero(cnx, Numerotation.COMMANDE | BON_LIVRAISON | FACTURE)
- *  - util.HtmlUtil.esc(...) et HtmlUtil.montant(...) pour l'affichage dans les JSP
- *  - dao.ProduitDao : trouverParId, decrementerStock, incrementerStock
- *  - filter.AuthFilter : contrôle d'accès déjà en place (matrice lecture/écriture par URL)
- *  - gabarit JSP : header.jsp / footer.jsp, messages flash (session) et attribut "erreur"
- * ============================================================================================
- */
-@WebServlet(name = "BonLivraisonServlet", urlPatterns = "/bl")
+@WebServlet("/bl")
 public class BonLivraisonServlet extends HttpServlet {
 
-    private static final long serialVersionUID = 1L;
+    private final LivraisonService service = new LivraisonService();
+    private static final String VUES = "/WEB-INF/jsp/bl/";
 
-    /** Réponse provisoire : à REMPLACER par l'implémentation (doGet/doPost, voir la tâche ci-dessus). */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.sendError(HttpServletResponse.SC_NOT_IMPLEMENTED, "Module non implémenté (MEMBRE B (Commandes et livraisons)).");
+        req.setCharacterEncoding("UTF-8");
+        String action = req.getParameter("action");
+        if (action == null) action = "liste";
+        try {
+            switch (action) {
+                case "nouveau": {
+                    BonLivraison b = service.preparerNouveau(entier(req.getParameter("idCommande"), "commande"));
+                    req.setAttribute("bl", b);
+                    forward(req, resp, "nouveau.jsp");
+                    return;
+                }
+                case "detail": {
+                    req.setAttribute("bl", service.detail(entier(req.getParameter("id"), "BL")));
+                    if ("1".equals(req.getParameter("ok"))) req.setAttribute("message", "Bon de livraison enregistré.");
+                    if ("2".equals(req.getParameter("ok"))) req.setAttribute("message", "Bon de livraison annulé.");
+                    forward(req, resp, "detail.jsp");
+                    return;
+                }
+                default: {
+                    String idc = req.getParameter("idCommande");
+                    Integer filtre = (idc == null || idc.isEmpty()) ? null : entier(idc, "commande");
+                    req.setAttribute("liste", service.lister(filtre));
+                    forward(req, resp, "liste.jsp");
+                }
+            }
+        } catch (MetierException e) {
+            req.setAttribute("erreur", e.getMessage());
+            try {
+                req.setAttribute("liste", service.lister(null));
+            } catch (MetierException ignored) { }
+            forward(req, resp, "liste.jsp");
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String action = req.getParameter("action");
+        String ctx = req.getContextPath();
+        try {
+            if ("creer".equals(action)) {
+                int idCommande = entier(req.getParameter("idCommande"), "commande");
+                Map<Integer, Integer> quantites = new HashMap<>();
+                for (String nom : req.getParameterMap().keySet()) {
+                    if (!nom.startsWith("qte_")) continue;
+                    int idLigne = entier(nom.substring(4), "ligne");
+                    String v = req.getParameter(nom).trim();
+                    quantites.put(idLigne, v.isEmpty() ? 0 : entier(v, "quantité"));
+                }
+                try {
+                    int idBl = service.creer(idCommande, quantites);
+                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + idBl + "&ok=1");
+                } catch (MetierException e) {
+                    BonLivraison b = service.preparerNouveau(idCommande);
+                    req.setAttribute("bl", b);
+                    req.setAttribute("erreur", e.getMessage());
+                    forward(req, resp, "nouveau.jsp");
+                }
+            } else if ("annuler".equals(action)) {
+                int id = entier(req.getParameter("id"), "BL");
+                try {
+                    service.annulerBl(id);
+                    resp.sendRedirect(ctx + "/bl?action=detail&id=" + id + "&ok=2");
+                } catch (MetierException e) {
+                    req.setAttribute("bl", service.detail(id));
+                    req.setAttribute("erreur", e.getMessage());
+                    forward(req, resp, "detail.jsp");
+                }
+            } else {
+                resp.sendRedirect(ctx + "/bl");
+            }
+        } catch (MetierException e) {
+            req.setAttribute("erreur", e.getMessage());
+            forward(req, resp, "liste.jsp");
+        }
+    }
+
+    private int entier(String s, String nom) throws MetierException {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (Exception e) {
+            throw new MetierException("Valeur invalide pour " + nom + ".");
+        }
+    }
+
+    private void forward(HttpServletRequest req, HttpServletResponse resp, String vue) throws ServletException, IOException {
+        req.getRequestDispatcher(VUES + vue).forward(req, resp);
     }
 }

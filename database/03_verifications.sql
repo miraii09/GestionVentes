@@ -36,3 +36,28 @@ GO
    - Anomalie attendue 0 ligne : factures dont le total des règlements > montant_ttc
 */
 GO
+
+/* ---------- Membre B : bons de livraison ---------- */
+
+-- Quantité commandée / livrée / reste à livrer par ligne de commande (scénarios 3 et 4)
+SELECT lc.id_ligne, c.numero, p.reference, lc.quantite AS commande,
+       ISNULL(SUM(CASE WHEN b.statut <> 'ANNULE' THEN lb.quantite_livree END), 0) AS livre,
+       lc.quantite - ISNULL(SUM(CASE WHEN b.statut <> 'ANNULE' THEN lb.quantite_livree END), 0) AS reste_a_livrer
+FROM dbo.LIGNE_COMMANDE lc
+JOIN dbo.COMMANDE c ON c.id_commande = lc.id_commande
+JOIN dbo.PRODUIT p ON p.id_produit = lc.id_produit
+LEFT JOIN dbo.LIGNE_BL lb ON lb.id_ligne_commande = lc.id_ligne
+LEFT JOIN dbo.BON_LIVRAISON b ON b.id_bl = lb.id_bl
+GROUP BY lc.id_ligne, c.numero, p.reference, lc.quantite;
+
+-- Anomalie attendue : 0 ligne (livré > commandé)
+SELECT lc.id_ligne
+FROM dbo.LIGNE_COMMANDE lc
+LEFT JOIN dbo.LIGNE_BL lb ON lb.id_ligne_commande = lc.id_ligne
+LEFT JOIN dbo.BON_LIVRAISON b ON b.id_bl = lb.id_bl
+GROUP BY lc.id_ligne, lc.quantite
+HAVING ISNULL(SUM(CASE WHEN b.statut <> 'ANNULE' THEN lb.quantite_livree END), 0) > lc.quantite;
+
+-- Stock des produits après livraison
+SELECT id_produit, reference, designation, quantite_stock FROM dbo.PRODUIT ORDER BY id_produit;
+GO

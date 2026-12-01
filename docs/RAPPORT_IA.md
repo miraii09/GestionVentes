@@ -15,7 +15,13 @@ Rappel : chaque étudiant reste responsable de son code et doit pouvoir l'expliq
 
 ## Membre B
 
-_à compléter_
+| Rubrique | Contenu |
+|---|---|
+| Outil | Claude (Anthropic) |
+| Tâches | Module bons de livraison : beans `BonLivraison` et `LigneBL`, `BonLivraisonDao`, `LivraisonService` (transaction JDBC, règles R5, R6, R7, R11, D8), `BonLivraisonServlet`, JSP `bl/liste`, `nouveau`, `detail` ; aide au débogage (page blanche due à une JSP compilée en cache dans le dossier `work` de Tomcat) ; aide à Git |
+| Exemples de prompts | « on passe au bon de livraison » · « comment retourner le curseur dans PowerShell » · « comment faire une branche et envoyer mon travail sur GitHub » |
+| Éléments conservés / modifiés | Code conservé après adaptation au `header.jsp` / `footer.jsp` communs et à `AuthFilter` ; lignes de test temporaires de la servlet retirées |
+| Vérifications effectuées | Compilation Maven, déploiement Tomcat 11, scénarios 3, 4 et 8 testés à la main, requêtes de `03_verifications.sql` |
 
 ## Membre C
 

@@ -32,3 +32,23 @@ Résultat obtenu : _à compléter_ · Captures : _à joindre_
 - Désactiver le dernier administrateur actif → refusé.
 
 Résultat obtenu : _à compléter_
+
+
+## Scénarios 3 et 4 (Membre B) : bons de livraison
+
+1. Valider `CMD-2026-0001` (2 ordinateurs, 20 ramettes), ouvrir **Créer un bon de livraison**.
+2. Livrer 1 ordinateur et 5 ramettes : `BL-2026-0001` créé, commande `PARTIELLEMENT_LIVREE`, colonnes Livré et Reste à livrer mises à jour, stock diminué.
+3. Saisir une quantité supérieure au reste (16 ramettes pour un reste de 15) : refus, message « Quantité trop élevée pour PRD-004 : reste à livrer = 15. », aucun BL créé.
+4. Livrer le solde : commande `LIVREE`. Annuler un BL : stock restitué, statut de la commande recalculé.
+5. Preuve SQL : requêtes « Membre B » de `03_verifications.sql`.
+
+Résultat obtenu : conforme · Captures : `docs/captures/`
+
+## Scénario 8 (partie Membre B) : interdits
+
+- Quantité supérieure au reste à livrer : refusée avec message.
+- 0 partout dans le formulaire : « Saisissez au moins une quantité à livrer. »
+- BL sur une commande `BROUILLON` : refusé (statut actuel : BROUILLON).
+- Compte sans droit d'écriture sur `bl` : accès refusé.
+
+Résultat obtenu : _à compléter avec ce que tu as réellement vu_ · Captures : `docs/captures/`
